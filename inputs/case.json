@@ -1,0 +1,116 @@
+{
+  "tiles": {
+    "A": {
+      "width": 4,
+      "mount": 1,
+      "serial": "T1"
+    },
+    "B": {
+      "width": 4,
+      "mount": 2,
+      "serial": "T2"
+    }
+  },
+  "views": {
+    "v1": {
+      "cells": [
+        0,
+        1
+      ],
+      "origin": "r"
+    },
+    "v2": {
+      "cells": [
+        1,
+        2
+      ],
+      "origin": "r"
+    },
+    "v3": {
+      "cells": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "origin": "s"
+    }
+  },
+  "dead": {
+    "r": [
+      1
+    ],
+    "s": []
+  },
+  "uses": {
+    "corner": [
+      0,
+      2
+    ],
+    "full": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "events": [
+    [
+      "scan",
+      "A",
+      1,
+      "v1"
+    ],
+    [
+      "scan",
+      "A",
+      1,
+      "v2"
+    ],
+    [
+      "accept",
+      "A",
+      "corner"
+    ],
+    [
+      "ask",
+      "A",
+      "full"
+    ],
+    [
+      "ask",
+      "B",
+      "full"
+    ],
+    [
+      "moved",
+      "A",
+      "corner"
+    ],
+    [
+      "scan",
+      "A",
+      2,
+      "v3"
+    ],
+    [
+      "received",
+      "A",
+      "corner"
+    ]
+  ],
+  "capacity": {
+    "recheck": 1
+  },
+  "controls": {
+    "sameArray": [
+      "v1",
+      "v2"
+    ],
+    "spare": [
+      "B",
+      2,
+      "v3"
+    ]
+  }
+}
