@@ -1,116 +1,186 @@
 {
-  "tiles": {
+  "pieces": {
     "A": {
-      "width": 4,
-      "mount": 1,
-      "serial": "T1"
+      "mount": "j1",
+      "physical": "tile-A",
+      "orientation": "0",
+      "location": "north"
     },
-    "B": {
-      "width": 4,
-      "mount": 2,
-      "serial": "T2"
+    "U": {
+      "mount": "j2",
+      "physical": "tile-U",
+      "orientation": "90",
+      "location": "south"
+    },
+    "V": {
+      "mount": "unknown",
+      "physical": "tile-V",
+      "location": "south"
     }
   },
   "views": {
-    "v1": {
-      "cells": [
+    "short": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "full": [
+      [
+        0,
+        0
+      ],
+      [
         0,
         1
       ],
-      "origin": "r"
-    },
-    "v2": {
-      "cells": [
+      [
         1,
-        2
+        0
       ],
-      "origin": "r"
-    },
-    "v3": {
-      "cells": [
-        0,
+      [
         1,
-        2,
-        3
-      ],
-      "origin": "s"
-    }
-  },
-  "dead": {
-    "r": [
-      1
-    ],
-    "s": []
-  },
-  "uses": {
-    "corner": [
-      0,
-      2
-    ],
-    "full": [
-      0,
-      1,
-      2,
-      3
+        1
+      ]
     ]
+  },
+  "observations": [
+    [
+      "A",
+      "j1",
+      "left",
+      [
+        0,
+        0
+      ],
+      "ok"
+    ],
+    [
+      "A",
+      "j1",
+      "right",
+      [
+        0,
+        1
+      ],
+      "ok"
+    ],
+    [
+      "A",
+      "j1",
+      "left",
+      [
+        1,
+        1
+      ],
+      "bad-shared"
+    ],
+    [
+      "A",
+      "j1",
+      "right",
+      [
+        1,
+        1
+      ],
+      "bad-shared"
+    ]
+  ],
+  "resources": {
+    "sealedTransport": [
+      9,
+      13
+    ],
+    "southReview": [
+      [
+        9,
+        12
+      ],
+      [
+        14,
+        18
+      ]
+    ],
+    "southDock": [
+      13,
+      14
+    ],
+    "alternateCenterProbe": "p-center",
+    "probeCoverage": {
+      "p-center": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "source": "independent-receiver"
+    },
+    "combinedReviewDuration": 3,
+    "independentReviewDuration": 3
+  },
+  "orders": {
+    "corner": {
+      "plate": "A",
+      "due": 22
+    },
+    "full": {
+      "purpose": "full",
+      "due": 21
+    },
+    "checkV": {
+      "plate": "V",
+      "due": 21
+    }
   },
   "events": [
     [
-      "scan",
-      "A",
-      1,
-      "v1"
-    ],
-    [
-      "scan",
-      "A",
-      1,
-      "v2"
-    ],
-    [
-      "accept",
-      "A",
-      "corner"
-    ],
-    [
-      "ask",
-      "A",
-      "full"
-    ],
-    [
-      "ask",
-      "B",
-      "full"
-    ],
-    [
-      "moved",
-      "A",
-      "corner"
-    ],
-    [
-      "scan",
-      "A",
       2,
-      "v3"
+      "issue",
+      "corner",
+      "A"
     ],
     [
-      "received",
-      "A",
-      "corner"
+      7,
+      "ask",
+      "full"
+    ],
+    [
+      8,
+      "ask",
+      "checkV"
+    ],
+    [
+      9,
+      "transportAvailable",
+      "j1"
+    ],
+    [
+      13,
+      "southDockOpen"
+    ],
+    [
+      16,
+      "queryUse",
+      "full"
+    ],
+    [
+      19,
+      "changeAlignment",
+      "j1"
     ]
   ],
-  "capacity": {
-    "recheck": 1
-  },
-  "controls": {
-    "sameArray": [
-      "v1",
-      "v2"
-    ],
-    "spare": [
-      "B",
-      2,
-      "v3"
-    ]
+  "control": {
+    "priorAck": "north-j1",
+    "trueDock": "received-j1",
+    "badPoint": "A:1:1",
+    "lastTransportId": "T13"
   }
 }
