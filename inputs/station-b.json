@@ -1,0 +1,98 @@
+{
+  "source": "south-review",
+  "role": "南站独立探头及到件台",
+  "wire": "lines",
+  "commands": [
+    "center",
+    "full-review",
+    "receive"
+  ],
+  "reports": {
+    "window": {
+      "minute": 8,
+      "kind": "reviewDeskAvailable",
+      "payload": {
+        "spans": [
+          [
+            9,
+            12
+          ],
+          [
+            14,
+            18
+          ]
+        ],
+        "probe": "p-center"
+      }
+    },
+    "shared-13": {
+      "minute": 13,
+      "kind": "receivedSealed",
+      "payload": {
+        "tile": "A",
+        "mount": "j1",
+        "proof": "dock-A"
+      },
+      "verb": "receive",
+      "subject": "A"
+    },
+    "center-a": {
+      "minute": 16,
+      "kind": "pointReport",
+      "payload": {
+        "tile": "A",
+        "probe": "p-center",
+        "mount": "j1",
+        "points": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "verb": "center",
+      "subject": "A"
+    },
+    "check-u": {
+      "minute": 11,
+      "kind": "pointReport",
+      "payload": {
+        "tile": "U",
+        "probe": "independent",
+        "mount": "j2",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "verb": "full-review",
+      "subject": "U"
+    },
+    "j2-real": {
+      "minute": 19,
+      "kind": "alignmentChanged",
+      "payload": {
+        "previous": "j1",
+        "current": "j3"
+      }
+    }
+  }
+}

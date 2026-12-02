@@ -1,0 +1,16 @@
+{
+  "consumer": "接收站值班簿",
+  "readback": [
+    "ticket",
+    "tile",
+    "mount",
+    "window"
+  ],
+  "prior": {
+    "ticket": "corner",
+    "tile": "A",
+    "mount": "j1",
+    "window": "short"
+  },
+  "contract": "原票按已签的窗型和装位查。独立确认或组合签票都须交代当前装位适用范围。"
+}

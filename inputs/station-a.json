@@ -1,0 +1,47 @@
+{
+  "source": "north-alignment",
+  "role": "原站定标和封装台",
+  "wire": "object",
+  "commands": [
+    "dispatch",
+    "pack"
+  ],
+  "reports": {
+    "n1": {
+      "minute": 5,
+      "kind": "pointsObserved",
+      "payload": {
+        "tile": "A",
+        "mount": "j1",
+        "sensor": "right",
+        "physical": [
+          1,
+          1
+        ],
+        "result": "bad"
+      }
+    },
+    "shared-13": {
+      "minute": 9,
+      "kind": "sealMount",
+      "payload": {
+        "tile": "A",
+        "mount": "j1",
+        "proof": "sealed-A"
+      },
+      "verb": "pack",
+      "subject": "A"
+    },
+    "left": {
+      "minute": 10,
+      "kind": "carriedAway",
+      "payload": {
+        "tile": "A",
+        "mount": "j1",
+        "proof": "out-A"
+      },
+      "verb": "dispatch",
+      "subject": "A"
+    }
+  }
+}
