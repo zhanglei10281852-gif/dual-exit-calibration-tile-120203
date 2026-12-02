@@ -7,6 +7,9 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "demo": "node joint-debug.mjs",
+    "drill": "node joint-debug.mjs --drill reconnect",
+    "workbench": "node handover.mjs serve"
   }
 }

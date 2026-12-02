@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双出口基准片 · 接续值班台</title>
+<style>
+  :root { --bg:#0f172a; --panel:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --blue:#1d4ed8; --green:#15803d; --amber:#b45309; --red:#b91c1c; --violet:#6d28d9; --chip:#f1f5f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; background:#f1f5f9; color:var(--ink); }
+  header { background:linear-gradient(120deg,#0f172a,#1e3a8a); color:#fff; padding:14px 22px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { opacity:.8; font-size:12px; }
+  header .spacer { flex:1; }
+  button { cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:6px 12px; font-size:13px; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.green { background:var(--green); border-color:var(--green); color:#fff; }
+  button.amber { background:var(--amber); border-color:var(--amber); color:#fff; }
+  button.red { background:var(--red); border-color:var(--red); color:#fff; }
+  button.violet { background:var(--violet); border-color:var(--violet); color:#fff; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  main { max-width:1280px; margin:0 auto; padding:18px; display:grid; gap:16px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(15,23,42,.05); }
+  .card h2 { font-size:15px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .card h2 .tag { font-size:11px; font-weight:500; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  .chip { display:inline-block; padding:1px 8px; border-radius:999px; background:var(--chip); font-size:11.5px; white-space:nowrap; }
+  .st-effective,.st-completed,.st-observed,.st-active { background:#dcfce7; color:var(--green); }
+  .st-superseded,.st-withdrawn,.st-merged,.st-revoked { background:#fee2e2; color:var(--red); }
+  .st-arranged,.st-arrived,.st-evidence-ready,.st-ready-to-issue { background:#fef3c7; color:var(--amber); }
+  .st-queued,.st-waiting-identity-and-slot { background:#ede9fe; color:var(--violet); }
+  .st-not-arranged,.st-missing,.st-created,.st-packed,.st-departed,.st-received { background:var(--chip); color:#334155; }
+  .readback { font-family:ui-monospace,Menlo,monospace; background:#0f172a; color:#bae6fd; border-radius:10px; padding:10px 12px; font-size:13px; overflow:auto; }
+  .timeline { position:relative; height:96px; margin:8px 0 4px; }
+  .span { position:absolute; top:26px; height:14px; background:#e2e8f0; border-radius:6px; }
+  .spanlabel { position:absolute; top:6px; font-size:11px; color:var(--muted); transform:translateX(-50%); }
+  .bar { position:absolute; top:44px; height:22px; border-radius:6px; font-size:11px; color:#fff; padding:3px 6px; overflow:hidden; white-space:nowrap; }
+  .axis { position:absolute; top:70px; left:0; right:0; border-top:1px solid var(--line); }
+  .tick { position:absolute; top:72px; font-size:10px; color:var(--muted); transform:translateX(-50%); }
+  .muted { color:var(--muted); }
+  .ok { color:var(--green); font-weight:600; } .bad { color:var(--red); font-weight:600; } .warn { color:var(--amber); font-weight:600; }
+  .rowactions { display:flex; gap:6px; flex-wrap:wrap; }
+  .opt { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .opt h3 { margin:0 0 4px; font-size:13.5px; }
+  .opt ul { margin:6px 0; padding-left:18px; color:#334155; font-size:12.5px; }
+  .opt .rowactions button { padding:4px 9px; font-size:12px; }
+  form.inline { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+  input,select { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:13px; background:#fff; }
+  input[type=number] { width:64px; } input.wide { width:150px; }
+  #toast { position:fixed; right:18px; bottom:18px; max-width:420px; display:grid; gap:8px; z-index:50; }
+  .toast { background:#0f172a; color:#fff; padding:10px 14px; border-radius:10px; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.25); white-space:pre-wrap; }
+  .toast.err { background:#7f1d1d; } .toast.ok { background:#14532d; }
+  pre.audit { max-height:260px; overflow:auto; font-size:11.5px; background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px; margin:0; }
+  .pill-dev { font-size:11px; padding:2px 8px; border-radius:999px; }
+  .dev-ok { background:#dcfce7; color:var(--green); } .dev-bad { background:#fee2e2; color:var(--red); }
+  .checklist li { list-style:none; } .checklist { padding-left:0; }
+  .checklist .yes::before { content:"✓ "; color:var(--green); font-weight:700; }
+  .checklist .no::before { content:"✗ "; color:var(--red); font-weight:700; }
+  details { margin-top:6px; } summary { cursor:pointer; font-size:12.5px; color:var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>双出口基准片 · 两站接续值班台</h1><div class="sub" id="contract">加载中…</div></div>
+  <div class="spacer"></div>
+  <span id="devstatus" class="chip">设备状态…</span>
+  <button onclick="refresh()">刷新总览</button>
+  <button class="primary" onclick="syncAll()">同步两台设备</button>
+  <button class="violet" onclick="reconcile()">重连对账 / 释放工位</button>
+</header>
+<main>
+  <section class="card">
+    <h2>接收端值班簿当前读窗（readback 四元组） <span class="tag">consumer 合同：原票按已签窗型和装位查</span></h2>
+    <div class="readback" id="readback">—</div>
+    <div class="muted" id="readbackNote" style="margin-top:6px"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>唯一复验位时间线 <span class="tag" id="slotSummary"></span></h2>
+      <div class="timeline" id="slotTimeline"></div>
+      <table><thead><tr><th>安排</th><th>片/项目</th><th>时段</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="apptRows"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>下一项接收 / 工位等待</h2>
+      <div id="waitBox"></div>
+      <h2 style="margin-top:14px">排队（来源不明片迟些处理）</h2>
+      <table><thead><tr><th>队列</th><th>项目/片</th><th>期望</th><th>原因</th><th>状态</th></tr></thead>
+      <tbody id="queueRows"></tbody></table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>值班人员实际可选的试测与接续范围</h2>
+    <div class="grid" id="options"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>转运与组合接续清单（保装位 j1）</h2>
+      <div id="continuations"></div>
+    </section>
+    <section class="card">
+      <h2>票与资格（旧边角凭条 / 独立票 / 组合票）</h2>
+      <table><thead><tr><th>票</th><th>种类</th><th>片/装位/窗</th><th>状态</th><th>依赖</th><th></th></tr></thead>
+      <tbody id="ticketRows"></tbody></table>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>接线变动与受影响使用者</h2>
+      <div id="alignmentBox"></div>
+    </section>
+    <section class="card">
+      <h2>演练面板（模拟设备上报 / 重启） <span class="tag">面板属于演练输入；业务受理仍走左侧动作</span></h2>
+      <div id="panelBox"></div>
+      <h2 style="margin-top:12px">审计日志（最近）</h2>
+      <pre class="audit" id="audit"></pre>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let BOARD = null;
+function toast(msg, kind='') {
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = msg;
+  $('#toast').appendChild(el); setTimeout(() => el.remove(), 9000);
+}
+async function api(path, body) {
+  const res = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error?.message || ('HTTP ' + res.status)); e.code = data.error?.code; e.details = data.error?.details; throw e; }
+  return data;
+}
+async function act(action, body, okMsg) {
+  try {
+    const r = await api('/api/actions/' + action, body);
+    toast(okMsg || ('已办理：' + action), 'ok'); BOARD = r.board; render(); return r;
+  } catch (e) { toast('办理失败[' + (e.code||'ERROR') + '] ' + e.message + (e.details ? '\n' + JSON.stringify(e.details.holders||e.details.problems||e.details, null, 1) : ''), 'err'); refresh(); }
+}
+async function refresh() {
+  try { BOARD = await api('/api/board'); render(); } catch (e) { toast('总览加载失败：' + e.message, 'err'); }
+  try { const h = await api('/api/health'); $('#devstatus').textContent = ['north','south'].map(s => s + ':' + (h.devices[s]?.reachable ? '在线 boot' + h.devices[s].boot : '未连接')).join(' ｜ '); $('#devstatus').className = 'chip ' + (['north','south'].every(s=>h.devices[s]?.reachable) ? 'dev-ok' : 'dev-bad'); } catch {}
+}
+async function syncAll() { try { const r = await api('/api/sync', {}); toast('同步完成：' + JSON.stringify(Object.fromEntries(Object.entries(r).map(([k,v])=>[k,{boot:v.boot,ingested:v.ingested}]))), 'ok'); refresh(); } catch(e){ toast('同步失败：'+e.message,'err'); } }
+async function reconcile() { try { const r = await api('/api/actions/reconcile', {}); toast('对账完成：闭环 ' + (r.result.completed||[]).join(',') + '；合并 ' + (r.result.merged||[]).map(m=>m.merged).join(',') + '；仍占用 ' + (r.result.stillHeld||[]).map(a=>a.id).join(','), 'ok'); refresh(); } catch(e){ toast('对账失败：'+e.message,'err'); } }
+
+const STCLASS = s => 'st-' + s;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render() {
+  if (!BOARD) return;
+  $('#contract').textContent = BOARD.consumer + ' ｜ 合同：' + BOARD.contract;
+  $('#readback').textContent = JSON.stringify(BOARD.readback, null, 2);
+  const useFull = BOARD.uses.find(u => u.use === 'full');
+  $('#readbackNote').textContent = useFull ? ('full 读窗当前指派票：' + useFull.ticketId + '（' + useFull.tile + '/' + useFull.mount + '/' + useFull.window + '）') : '';
+
+  // slot timeline: map minutes 8..20 to %
+  const X = m => ((m - 8) / 12 * 100);
+  const slot = BOARD.reviewSlot;
+  $('#slotSummary').textContent = slot.occupied ? ('占用中：' + slot.holders.map(h=>h.project+'/'+h.plate+' '+h.start+'-'+h.end).join('；')) : '空闲';
+  let tl = '';
+  slot.spans.forEach(([s,e],i) => { tl += `<div class="spanlabel" style="left:${X((s+e)/2)}%">开放段 ${s}–${e}</div><div class="span" style="left:${X(s)}%;width:${X(e)-X(s)}%"></div>`; });
+  [8,9,12,14,18,20].forEach(m => { tl += `<div class="tick" style="left:${X(m)}%">${m}</div>`; });
+  tl += '<div class="axis"></div>';
+  slot.holders.forEach(h => { const color = h.status==='arrived' ? '#b45309' : '#1d4ed8';
+    tl += `<div class="bar" style="left:${X(h.start)}%;width:${Math.max(2.2,X(h.end)-X(h.start))}%;background:${color}" title="${esc(h.id)} ${h.status}">${esc(h.project)}·${esc(h.plate)} ${h.start}-${h.end}</div>`; });
+  $('#slotTimeline').innerHTML = tl;
+
+  $('#apptRows').innerHTML = BOARD.appointments.map(a => `<tr>
+    <td>${esc(a.id)}<div class="muted">${esc(a.origin)}</div></td>
+    <td>${esc(a.project)}<br><span class="chip">${esc(a.plate)} / ${esc(a.mount)} / ${esc(a.window)}${a.probe?' / '+esc(a.probe):''}</span></td>
+    <td>${a.start}–${a.end} <span class="chip ${STCLASS(a.status)}">${esc(a.status)}</span>${a.identityUnknown?'<div class="bad">身份不明</div>':''}${a.forced?'<div class="warn">强制入账</div>':''}</td>
+    <td>${a.evidenceReady ? '<span class="ok">打点已到</span>' : '<span class="muted">待证据</span>'}${a.ticketId?'<div class="ok">票 '+esc(a.ticketId)+'</div>':''}${a.mergedInto?'<div class="warn">并入 '+esc(a.mergedInto)+'</div>':''}${a.withdrawReason?'<div class="muted">撤回：'+esc(a.withdrawReason)+'</div>':''}</td>
+    <td><div class="rowactions">
+      ${['arranged','arrived','evidence-ready'].includes(a.status)?`<button class="amber" onclick="act('arrive',{appointmentId:'${a.id}',minute:${a.start}}, '已登记实到')">实到</button>`:''}
+      ${['arranged','arrived','evidence-ready'].includes(a.status)?`<button class="green" onclick="act('finish',{appointmentId:'${a.id}'}, '复验闭环并签票')">复验完成</button>`:''}
+      ${['arranged','arrived','evidence-ready'].includes(a.status)?`<button class="red" onclick="withdrawAppt('${a.id}')">中途撤回</button>`:''}
+    </div></td></tr>`).join('') || '<tr><td colspan=5 class="muted">暂无复验安排</td></tr>';
+
+  $('#queueRows').innerHTML = BOARD.queue.map(q => `<tr><td>${esc(q.id)}</td><td>${esc(q.project)} / ${esc(q.plate)}</td><td>${q.wantedStart??'任意'}</td><td>${esc(q.reason)}</td><td><span class="chip ${STCLASS(q.status)}">${esc(q.status)}</span></td></tr>`).join('') || '<tr><td colspan=5 class="muted">队列为空</td></tr>';
+
+  const wait = [];
+  if (slot.occupied) wait.push(`唯一复验位被 ${slot.holders.map(h=>`${h.project}/${h.plate}（${h.id}，${h.start}-${h.end}，${h.status}）`).join('、')} 占用；下一项复验最早可排：${(slot.nextSlots[0]?.start ?? '—')} 分钟起。`);
+  else wait.push('唯一复验位当前空闲，新的复验安排可直接排入开放时段。');
+  const dock = BOARD.dock;
+  const dockSpans = Array.isArray(dock.spans?.[0]) ? dock.spans : [dock.spans];
+  wait.push(`到件台资源时段 ${dockSpans.map(s=>Array.isArray(s)?s.join('–'):s).join('、')}；T13 实收回证：${BOARD.receipts.some(r=>r.transportId==='T13') ? '<span class=ok>已实收</span>' : '<span class=warn>待南站实收</span>'}。送出 A 不会自动释放原站占用，旧边角使用权继续有效。`);
+  if (BOARD.collisions.length) wait.push('<span class=bad>检出工位碰撞分组：' + BOARD.collisions.map(g => g.map(a => a.id).join(' × ')).join('；') + '，请执行重连对账合并/闭环。</span>');
+  $('#waitBox').innerHTML = wait.map(w=>`<p style="margin:4px 0">• ${w}</p>`).join('');
+
+  $('#options').innerHTML = BOARD.options.map(o => `<div class="opt">
+    <h3>${esc(o.label)} <span class="chip ${STCLASS(o.state)}">${esc(o.state)}</span></h3>
+    <ul>${(o.selectable||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+    <div class="rowactions">
+      ${o.project==='corner'?`<button onclick="act('restrict',{id:'restrict-A-short',tile:'A',mount:'j1',window:'short',actor:'north-duty'},'已登记资格限制：A 仅 short')">办理资格限制</button><button onclick="showTicket('corner')">查旧边角票</button>`:''}
+      ${o.track==='U-independent'?`<button class="primary" onclick="arrangeU()">预约 U 独立复验 9–12</button>${BOARD.tickets.some(t=>t.id==='full-U-j2'&&t.status==='effective')?`<button class="green" onclick="act('assign-read',{use:'full',ticketId:'full-U-j2'},'整窗读窗已交给 U')">读窗交给 U</button>`:''}`:''}
+      ${o.track==='A-combined'?`<button onclick="act('start-transport',{id:'T13',tile:'A',mount:'j1'},'T13 转运已建')">建 T13 转运</button>
+        <button onclick="cmd('north','pack','A','cmd-north-pack-T13')">原站 pack 命令</button>
+        <button onclick="cmd('north','dispatch','A','cmd-north-dispatch-T13')">原站 dispatch 命令</button>
+        <button onclick="cmd('south','receive','A','cmd-south-receive-T13')">南站 receive 命令</button>
+        <button class="primary" onclick="arrangeCenter()">预约 A 中心补测 14–17</button>
+        <button class="green" onclick="act('sign-combined',{transportId:'T13',centerAppointmentId:'appt-A-center'},'组合资格已签')">签组合整窗</button>
+        <button class="green" onclick="act('assign-read',{use:'full',ticketId:'full-A-j1-combined'},'整窗读窗已交给组合票')">读窗交给 A 组合票</button>
+        <button class="red" onclick="act('return',{tile:'A',reason:'值班员办理退回（演练）'},'A 已退回处理')">退回 A</button>`:''}
+      ${o.project==='checkV'?`<button class="primary" onclick="arrangeV(9)">V 尝试首段 9–12</button><button onclick="arrangeV(14)">V 改约 14–17</button><button class="violet" onclick="act('confirm-identity',{plate:'V',mount:'j4',orientation:'0'},'V 身份已确认')">确认 V 装位</button><button class="red" onclick="act('return',{tile:'V',reason:'来源不明，退回来源'},'V 已退回')">退回 V</button>`:''}
+    </div>
+  </div>`).join('');
+
+  $('#continuations').innerHTML = BOARD.continuations.map(c => `<div class="opt">
+    <h3>${esc(c.transportId)} · ${esc(c.scope)}</h3>
+    <ul class="checklist">
+      <li class="${c.checklist.northPack?'yes':'no'}">原站封装回证 ${c.checklist.northPack?esc(c.checklist.northPack.proof):'缺'}</li>
+      <li class="${c.checklist.northDepart?'yes':'no'}">原站离场回证 ${c.checklist.northDepart?esc(c.checklist.northDepart.proof):'缺'}</li>
+      <li class="${c.checklist.southReceive?'yes':'no'}">接收站实收回证 ${c.checklist.southReceive?esc(c.checklist.southReceive.proof):'缺'}</li>
+      <li class="${c.checklist.cornerEffective?'yes':'no'}">旧边角票 corner 有效</li>
+      <li class="${c.checklist.centerCompleted?'yes':'no'}">p-center 中心补测完成</li>
+      <li class="${c.checklist.mountPreserved?'yes':'no'}">同次装位关系保留</li>
+    </ul>
+    ${c.signed?`<div class="ok">已签组合票：${esc(c.signed.id)}（${esc(c.signed.status)}）</div>`:c.signable?`<button class="green" onclick="act('sign-combined',{transportId:'${c.transportId}'},'组合资格已签')">现在签保留装位组合票</button>`:`<div class="bad">暂不可签：${(c.problems||[]).map(p=>esc(p.message)).join('；')}</div>`}
+    ${(c.advisories||[]).map(a=>`<div class="warn">规程提示：${esc(a.message)}</div>`).join('')}
+  </div>`).join('') || '<p class="muted">尚未建立转运单。</p>';
+
+  $('#ticketRows').innerHTML = BOARD.tickets.map(t => `<tr>
+    <td><a href="#" onclick="showTicket('${t.id}');return false">${esc(t.id)}</a></td>
+    <td>${t.kind}</td><td>${esc(t.tile)} / ${esc(t.mount)}#e${t.epoch} / ${esc(t.window)}</td>
+    <td><span class="chip ${STCLASS(t.status)}">${esc(t.status)}</span><div class="muted">装位 ${esc(t.mountStatus)}</div></td>
+    <td>${(t.dependsOn||[]).map(esc).join(',') || '—'}</td>
+    <td>${t.status==='effective'?`<button onclick="act('assign-read',{use:'full',ticketId:'${t.id}'},'读窗已改派')">交读窗</button>`:''}</td></tr>`).join('');
+
+  const al = BOARD.alignments;
+  $('#alignmentBox').innerHTML = al.length ? al.map(a => `<div class="opt">
+    <h3>接线/定标变更：${esc(a.tile)} ${esc(a.from)} → ${esc(a.to)}（minute ${a.minute??'?'}，来源 ${esc(a.source)}）</h3>
+    <div>废止衍生票：<span class="bad">${(a.invalidated||[]).map(esc).join('、')||'无'}</span></div>
+    <div>受影响使用者 ${a.affectedCount} 个 —— 点击“重连对账”后在总览/审计查看明细；旧 corner 凭条与 U 独立使用权保留。</div>
+  </div>`).join('') : '<p class="muted">尚未收到接线变更报告。可在右侧演练面板发送 j2-real（南站会报告 j1→j3 的实际接线变更）。</p>';
+
+  $('#panelBox').innerHTML = `
+    <div class="rowactions" style="margin-bottom:8px">
+      <button onclick="panelReport('north','n1')">北·试测打点 n1（共享坏点 A:1:1）</button>
+      <button class="red" onclick="reboot('north')">重启北台（新 boot）</button>
+      <button class="red" onclick="reboot('south')">重启南站（新 boot）</button>
+    </div>
+    <table><thead><tr><th>站点 / 报告键</th><th>绑定命令号</th><th>发送面板报告</th></tr></thead><tbody>
+    <tr><td>north / shared-13（封装 sealed-A）</td><td><input class="wide" id="cmd-n-shared" value="cmd-north-pack-T13"></td><td><button onclick="panelReport('north','shared-13',val('cmd-n-shared'))">上报</button></td></tr>
+    <tr><td>north / left（离场 out-A）</td><td><input class="wide" id="cmd-n-left" value="cmd-north-dispatch-T13"></td><td><button onclick="panelReport('north','left',val('cmd-n-left'))">上报</button></td></tr>
+    <tr><td>south / window（复验位时段）</td><td><span class="muted">无动作</span></td><td><button onclick="panelReport('south','window')">上报</button></td></tr>
+    <tr><td>south / shared-13（实收 dock-A）</td><td><input class="wide" id="cmd-s-shared" value="cmd-south-receive-T13"></td><td><button onclick="panelReport('south','shared-13',val('cmd-s-shared'))">上报</button></td></tr>
+    <tr><td>south / check-u（U 独立打点）</td><td><input class="wide" id="cmd-s-u" value="cmd-south-fullreview-U"></td><td><button onclick="panelReport('south','check-u',val('cmd-s-u'))">上报</button></td></tr>
+    <tr><td>south / center-a（p-center 补测）</td><td><input class="wide" id="cmd-s-center" value="cmd-south-center-A"></td><td><button onclick="panelReport('south','center-a',val('cmd-s-center'))">上报</button></td></tr>
+    <tr><td>south / j2-real（接线实际变更 j1→j3）</td><td><span class="muted">自发报告</span></td><td><button class="amber" onclick="panelReport('south','j2-real')">上报</button></td></tr>
+    </tbody></table>`;
+
+  $('#audit').textContent = BOARD.auditTail.map(a => `[${a.at.slice(11,19)}] ${a.actor} ${a.action} ${a.detail?JSON.stringify(a.detail).slice(0,220):''}`).join('\n');
+}
+function val(id){ return $('#'+id).value.trim() || null; }
+async function cmd(station, verb, subject, id) { try { await api('/api/actions/device-command', { station, verb, subject, id }); toast('命令已提交：'+id,'ok'); refresh(); } catch(e){ toast(e.message,'err'); } }
+async function arrangeU() { try { const r = await api('/api/actions/arrange', { id:'appt-U-full', project:'full', plate:'U', mount:'j2', window:'full', probe:'independent', start:9, duration:3, commandId:'cmd-south-fullreview-U' }); toast('U 复验已预约 '+r.result.id,'ok'); BOARD=r.board; render(); } catch(e){ toast(e.message,'err'); refresh(); } }
+async function arrangeCenter() { try { const r = await api('/api/actions/arrange', { id:'appt-A-center', project:'full-combined', kind:'combined-center', plate:'A', mount:'j1', window:'full', probe:'p-center', start:14, duration:3, commandId:'cmd-south-center-A' }); toast('A 中心补测已预约 '+r.result.id,'ok'); BOARD=r.board; render(); } catch(e){ toast(e.message,'err'); refresh(); } }
+async function arrangeV(start) { try { const r = await api('/api/actions/arrange', { id: start===9?'appt-V-first':'appt-V-late', project:'checkV', plate:'V', window:'full', probe:'independent', start, duration:3, commandId: start===9?null:'cmd-south-fullreview-V', submitCommand: start!==9 }); toast('V 安排结果：'+r.result.id,'ok'); BOARD=r.board; render(); } catch(e){ toast('V 排程冲突（已入队）：'+e.message,'err'); refresh(); } }
+async function withdrawAppt(id) { const reason = prompt('中途撤回原因：', '值班人员中途撤回'); if (reason===null) return; await act('withdraw',{appointmentId:id,reason},'已中途撤回并释放工位'); }
+async function showTicket(id) { try { const t = await api('/api/tickets/'+encodeURIComponent(id)); alert(JSON.stringify({ticket:t.ticket, signedScope:t.signedScope, currentMount:t.currentMount, interpretation:t.interpretation}, null, 2)); } catch(e){ toast(e.message,'err'); } }
+async function panelReport(station, key, command) { try { const r = await api(`/api/panel/${station}/report`, { key, command: command ?? null }); toast(`面板报告 ${key} 已送达并同步（${r.sync[station].ingested.join(',')||'无新事件'}）`,'ok'); refresh(); } catch(e){ toast('面板上报失败：'+e.message+'\n'+(e.details?.error?.message||''),'err'); } }
+async function reboot(station) { if (!confirm('确认对 '+station+' 模拟台执行面板重启（新 boot、事件清空）？')) return; try { await api(`/api/panel/${station}/reboot`, {}); toast(station+' 已重启，下次同步将处理 409 代次切换','ok'); refresh(); } catch(e){ toast(e.message,'err'); } }
+
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+</script>
+</body>
+</html>

@@ -20,6 +20,20 @@ node inspect-inputs.mjs
 npm test
 ```
 
+## 接续工具（handover）
+
+在模拟台与 `inputs/` 资料之上，仓库提供零依赖的 Node.js 接续工具与接收端值班簿，覆盖：原站试测/资格限制/封装离场托运 → 南站实收（幂等）→ 唯一复验位排程、U 独立备用片开线、V 排队/改约/实到/中途撤回 → A 保装位 j1 的边角+中心组合签票并交给读窗 → j1→j3 接线变更后追出受影响使用者、重连对账合并碰撞并真正释放复验位、退回处理。
+
+```sh
+npm run demo      # 自动起两台模拟台跑标准联调剧本并核验规程不变量
+npm run drill     # 碰撞 + 重启 + 重连对账恢复演练
+node handover.mjs board --book /tmp/duty.json                 # 查看可选范围与工位等待
+node handover.mjs serve --book /tmp/duty.json --port 8787     # 值班 HTTP 台（含演练面板代理）
+npm test          # 含 handover 领域/值班簿/双台联调/HTTP 全部测试
+```
+
+完整命令、HTTP API、值班簿状态与规则见 [handover.md](handover.md)。
+
 ## 现场接口
 
 参见 [现场模拟器接口](field-link.md)。两台设备各用独立的状态文件，各自的上报资料及沿用的下游单据字段位于 `inputs/`。`npm test` 包含模拟器回环测试。
